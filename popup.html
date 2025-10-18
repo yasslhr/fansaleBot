@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fansale Monitor Control</title>
+    <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚡ Fansale Ultra Monitor</h1>
+            <div class="connection-status" id="connectionStatus">
+                <span class="status-dot" id="statusDot"></span>
+                <span id="statusText">Connexion...</span>
+            </div>
+        </div>
+
+        <!-- Section Serveur -->
+        <div class="section server-section">
+            <h3>🖥️ Serveur Node.js</h3>
+            <div class="server-controls">
+                <button id="connectServer" class="btn btn-primary">Se connecter</button>
+                <button id="startMonitoring" class="btn btn-success" disabled>Démarrer</button>
+                <button id="stopMonitoring" class="btn btn-danger" disabled>Arrêter</button>
+            </div>
+            <div class="server-info">
+                <div class="info-item">
+                    <span>API:</span>
+                    <span>http://localhost:3001</span>
+                </div>
+                <div class="info-item">
+                    <span>WebSocket:</span>
+                    <span>ws://localhost:3002</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section Événements -->
+        <div class="section events-section">
+            <h3>🎯 Événements surveillés</h3>
+            
+            <div class="add-event">
+                <div class="event-input-tabs">
+                    <button id="tabUrl" class="tab-btn active">Lien Événement</button>
+                    <button id="tabGeneral" class="tab-btn">Recherche générale</button>
+                </div>
+
+                <!-- Onglet Lien événement (par défaut) -->
+                <div id="urlTab" class="tab-content active">
+                    <input type="url" id="eventUrl" placeholder="Lien Fansale complet (ex: https://www.fansale.de/tickets/all/ayliva/768273/19419961)">
+                    <input type="number" id="eventMaxPrice" placeholder="Prix max (€) - optionnel" min="0">
+                    <div class="event-preview" id="eventPreview" style="display: none;">
+                        <div class="preview-content">
+                            <span class="preview-label">Aperçu :</span>
+                            <span class="preview-name" id="previewName">Chargement...</span>
+                            <span class="preview-site" id="previewSite"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Onglet recherche générale -->
+                <div id="generalTab" class="tab-content">
+                    <input type="text" id="eventName" placeholder="Nom de l'événement (ex: PSG vs Real)">
+                    <input type="text" id="eventKeywords" placeholder="Mots-clés (ex: PSG, Real Madrid, Finale)">
+                    <input type="number" id="eventGeneralMaxPrice" placeholder="Prix max (€)" min="0">
+                    <select id="eventSites" multiple>
+                        <option value="fansale.de">Fansale.de</option>
+                        <option value="fansale.es">Fansale.es</option>
+                        <option value="all">Tous les sites</option>
+                    </select>
+                </div>
+
+                <button id="addEvent" class="btn btn-primary">Ajouter événement</button>
+            </div>
+
+            <div class="events-list" id="eventsList">
+                <!-- Les événements seront ajoutés dynamiquement -->
+            </div>
+        </div>
+
+        <!-- Section Discord -->
+        <div class="section discord-section">
+            <h3>🔔 Notifications Discord</h3>
+            <div class="discord-config">
+                <input type="url" id="discordWebhook" placeholder="URL du webhook Discord">
+                <div class="discord-controls">
+                    <button id="saveDiscord" class="btn btn-primary">Sauvegarder</button>
+                    <button id="testDiscord" class="btn btn-secondary">Tester</button>
+                </div>
+                <div class="discord-status" id="discordStatus">
+                    <span class="status-indicator" id="discordIndicator">⚪</span>
+                    <span id="discordStatusText">Non configuré</span>
+                </div>
+            </div>
+            <div class="discord-info">
+                <small>Les notifications Discord incluent un lien pour importer automatiquement les cookies du panier</small>
+            </div>
+        </div>
+
+        <!-- Section Statistiques temps réel -->
+        <div class="section stats-section">
+            <h3>📊 Statistiques temps réel</h3>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalRequests">0</div>
+                    <div class="stat-label">Requêtes</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalTickets">0</div>
+                    <div class="stat-label">Tickets trouvés</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalAdded">0</div>
+                    <div class="stat-label">Ajoutés au panier</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="avgResponse">0ms</div>
+                    <div class="stat-label">Temps moyen</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section Tickets trouvés en temps réel -->
+        <div class="section tickets-section">
+            <h3>🎫 Tickets trouvés (temps réel)</h3>
+            <div class="tickets-feed" id="ticketsFeed">
+                <div class="no-tickets">Aucun ticket trouvé pour le moment...</div>
+            </div>
+        </div>
+
+        <!-- Section Logs -->
+        <div class="section logs-section">
+            <h3>📝 Logs en temps réel</h3>
+            <div class="logs-container" id="logsContainer">
+                <div class="log-item info">Monitor prêt à démarrer...</div>
+            </div>
+        </div>
+
+        <!-- Instructions rapides -->
+        <div class="section instructions-section">
+            <h3>🚀 Démarrage rapide</h3>
+            <ol>
+                <li>Lancez le serveur: <code>cd node-monitor && npm start</code></li>
+                <li>Cliquez "Se connecter" pour établir la liaison</li>
+                <li>Ajoutez vos événements à surveiller</li>
+                <li>Démarrez le monitoring ultra-rapide!</li>
+            </ol>
+        </div>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+</html>

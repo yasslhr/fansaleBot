@@ -1,0 +1,58 @@
+{
+  "manifest_version": 3,
+  "name": "Fansale Monitor Control Panel",
+  "version": "2.0.0",
+  "description": "Interface de contrôle pour le monitoring ultra-rapide Fansale.de et Fansale.es",
+  
+  "permissions": [
+    "storage",
+    "notifications",
+    "activeTab",
+    "cookies",
+    "tabs"
+  ],
+  
+  "host_permissions": [
+    "https://fansale.de/*",
+    "https://fansale.es/*",
+    "http://localhost:*"
+  ],
+  
+  "content_scripts": [
+    {
+      "matches": ["https://fansale.de/*", "https://fansale.es/*"],
+      "js": ["content.js"],
+      "css": ["styles.css"],
+      "run_at": "document_end"
+    }
+  ],
+  
+  "background": {
+    "service_worker": "background.js"
+  },
+  
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Fansale Monitor Control",
+    "default_icon": {
+      "16": "icons/icon16.svg",
+      "32": "icons/icon32.svg",
+      "48": "icons/icon48.svg",
+      "128": "icons/icon128.svg"
+    }
+  },
+  
+  "icons": {
+    "16": "icons/icon16.svg",
+    "32": "icons/icon32.svg", 
+    "48": "icons/icon48.svg",
+    "128": "icons/icon128.svg"
+  },
+  
+  "web_accessible_resources": [
+    {
+      "resources": ["icons/*"],
+      "matches": ["https://fansale.de/*", "https://fansale.es/*"]
+    }
+  ]
+}
